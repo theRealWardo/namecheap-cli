@@ -9,7 +9,7 @@ Please see the [Namecheap API documentation](https://www.namecheap.com/support/a
 Build the CLI from the repository root:
 
 ```bash
-go build -o nameheap
+go build -o namecheap
 ```
 
 Or install it to your `$GOPATH/bin`:
@@ -33,7 +33,7 @@ export NAMECHEAP_CLIENT_IP="your-whitelisted-ip"
 ### Command-Line Flags
 
 ```bash
-nameheap --api-key="your-api-key" --username="your-username" --client-ip="your-ip" [command]
+namecheap --api-key="your-api-key" --username="your-username" --client-ip="your-ip" [command]
 ```
 
 ### Sandbox Mode
@@ -41,7 +41,7 @@ nameheap --api-key="your-api-key" --username="your-username" --client-ip="your-i
 To use the Namecheap sandbox environment:
 
 ```bash
-nameheap --sandbox [command]
+namecheap --sandbox [command]
 ```
 
 or you can use the environment variable `NAMECHEAP_SANDBOX=true`
@@ -55,49 +55,26 @@ The CLI follows the pattern: `namecheap <service> <operation> <parameters> [flag
 - **domains** - Manage domains
 - **dns** - Manage domain DNS settings
 - **ns** - Manage domain nameservers
+- **users** - Manage user account and billing
 
 ## Command Examples
 
 ### Domains Service
 
-#### List all domains
+#### Check domain availability
 
 ```bash
-nameheap domains get-list
-```
+# Check single domain
+namecheap domains check example.com
 
-#### List domains with filters
-
-```bash
-# List expiring domains
-nameheap domains get-list --list-type EXPIRING
-
-# Search for specific domains
-nameheap domains get-list --search-term example
-
-# Paginate results
-nameheap domains get-list --page 1 --page-size 50
-
-# Sort by expiration date
-nameheap domains get-list --sort-by EXPIREDATE
-```
-
-#### Get domain information
-
-```bash
-nameheap domains get-info example.com
-```
-
-#### Get domain contacts
-
-```bash
-nameheap domains get-contacts example.com
+# Check multiple domains
+namecheap domains check example.com example.net example.org
 ```
 
 #### Register a new domain
 
 ```bash
-nameheap domains create example.com \
+namecheap domains create example.com \
   --years 2 \
   --registrant-first-name "John" \
   --registrant-last-name "Doe" \
@@ -115,7 +92,7 @@ nameheap domains create example.com \
 #### Register a domain with custom nameservers
 
 ```bash
-nameheap domains create example.com \
+namecheap domains create example.com \
   --years 1 \
   --registrant-first-name "John" \
   --registrant-last-name "Doe" \
@@ -129,62 +106,136 @@ nameheap domains create example.com \
   --nameservers "ns1.example.com,ns2.example.com"
 ```
 
+#### List all domains
+
+```bash
+namecheap domains get-list
+```
+
+#### List domains with filters
+
+```bash
+# List expiring domains
+namecheap domains get-list --list-type EXPIRING
+
+# Search for specific domains
+namecheap domains get-list --search-term example
+
+# Paginate results
+namecheap domains get-list --page 1 --page-size 50
+
+# Sort by expiration date
+namecheap domains get-list --sort-by EXPIREDATE
+```
+
+#### Get domain information
+
+```bash
+namecheap domains get-info example.com
+```
+
+#### Get domain contacts
+
+```bash
+namecheap domains get-contacts example.com
+```
+
+
+#### Renew a domain
+
+```bash
+# Renew for 1 year
+namecheap domains renew example.com --years 1
+
+# Renew for multiple years
+namecheap domains renew example.com --years 2
+```
+
+#### Reactivate an expired domain
+
+```bash
+# Reactivate for 1 year
+namecheap domains reactivate example.com --years 1
+```
+
+#### Get registrar lock status
+
+```bash
+namecheap domains get-registrar-lock example.com
+```
+
+#### Set registrar lock status
+
+```bash
+# Enable registrar lock
+namecheap domains set-registrar-lock example.com --lock-action LOCK
+
+# Disable registrar lock
+namecheap domains set-registrar-lock example.com --lock-action UNLOCK
+```
+
+#### Get list of available TLDs
+
+```bash
+namecheap domains get-tld-list
+```
+
 ### Domains DNS Service
 
 #### Get DNS host records
 
 ```bash
-nameheap dns get-hosts example.com
+namecheap dns get-hosts example.com
 ```
 
 #### Get DNS servers list
 
 ```bash
-nameheap dns get-list example.com
+namecheap dns get-list example.com
 ```
 
 #### Get email forwarding settings
 
 ```bash
-nameheap dns get-email-forwarding example.com
+namecheap dns get-email-forwarding example.com
 ```
 
 #### Set default DNS servers
 
 ```bash
-nameheap dns set-default example.com
+namecheap dns set-default example.com
 ```
 
 #### Set custom DNS servers
 
 ```bash
-nameheap dns set-custom example.com ns1.custom.com ns2.custom.com
+namecheap dns set-custom example.com ns1.custom.com ns2.custom.com
 ```
 
 #### Set DNS host records
 
 ```bash
 # Add A record
-nameheap dns set-hosts example.com \
+namecheap dns set-hosts example.com \
   --record "@,A,192.0.2.1,,1800" \
   --record "www,A,192.0.2.1,,1800"
 
 # Add CNAME record
-nameheap dns set-hosts example.com \
+namecheap dns set-hosts example.com \
   --record "blog,CNAME,example.com,,1800"
 
 # Add MX records
-nameheap dns set-hosts example.com \
+namecheap dns set-hosts example.com \
   --record "@,MX,mail.example.com,10,1800" \
   --record "@,MX,mail2.example.com,20,1800" \
   --email-type MX
 
 # Add TXT record
-nameheap dns set-hosts example.com \
+namecheap dns set-hosts example.com \
   --record "@,TXT,v=spf1 include:_spf.example.com ~all,,1800"
 
 # Add CAA record
-nameheap dns set-hosts example.com \
+namecheap dns set-hosts example.com \
   --record "@,CAA,letsencrypt.org,,1800" \
   --flag 0 \
   --tag issue
@@ -193,7 +244,7 @@ nameheap dns set-hosts example.com \
 #### Set email forwarding
 
 ```bash
-nameheap dns set-email-forwarding example.com \
+namecheap dns set-email-forwarding example.com \
   --rule "info,john@example.com" \
   --rule "support,support@example.com"
 ```
@@ -203,25 +254,44 @@ nameheap dns set-email-forwarding example.com \
 #### Get nameserver information
 
 ```bash
-nameheap ns get-info example com ns1.example.com
+namecheap ns get-info example com ns1.example.com
 ```
 
 #### Create a nameserver
 
 ```bash
-nameheap ns create example com ns1.example.com 192.0.2.1
+namecheap ns create example com ns1.example.com 192.0.2.1
 ```
 
 #### Update a nameserver
 
 ```bash
-nameheap ns update example com ns1.example.com 192.0.2.1 192.0.2.2
+namecheap ns update example com ns1.example.com 192.0.2.1 192.0.2.2
 ```
 
 #### Delete a nameserver
 
 ```bash
-nameheap ns delete example com ns1.example.com
+namecheap ns delete example com ns1.example.com
+```
+
+### Users Service
+
+#### Get pricing information
+
+```bash
+# Get domain pricing
+namecheap users get-pricing --product-type DOMAIN
+
+# Get pricing for .com domains
+namecheap users get-pricing \
+  --product-type DOMAIN \
+  --product-name COM
+
+# Get pricing for .co.uk domains
+namecheap users get-pricing \
+  --product-type=DOMAIN \
+  --product-name=CO.UK
 ```
 
 ## Output Format
@@ -230,10 +300,10 @@ All commands output JSON for easy parsing and integration with other tools:
 
 ```bash
 # Pretty-printed JSON output
-nameheap domains get-info example.com
+namecheap domains get-info example.com
 
 # Pipe to jq for filtering
-nameheap domains get-list | jq '.Domains[] | select(.IsExpired == false)'
+namecheap domains get-list | jq '.Domains[] | select(.IsExpired == false)'
 ```
 
 ## Common Workflows
@@ -242,7 +312,7 @@ nameheap domains get-list | jq '.Domains[] | select(.IsExpired == false)'
 
 ```bash
 # 1. Register domain
-nameheap domains create example.com \
+namecheap domains create example.com \
   --years 1 \
   --registrant-first-name "John" \
   --registrant-last-name "Doe" \
@@ -255,12 +325,12 @@ nameheap domains create example.com \
   --registrant-email "john@example.com"
 
 # 2. Set DNS records
-nameheap dns set-hosts example.com \
+namecheap dns set-hosts example.com \
   --record "@,A,192.0.2.1,,1800" \
   --record "www,A,192.0.2.1,,1800"
 
 # 3. Configure email forwarding
-nameheap dns set-email-forwarding example.com \
+namecheap dns set-email-forwarding example.com \
   --rule "info,john@example.com"
 ```
 
@@ -268,11 +338,11 @@ nameheap dns set-email-forwarding example.com \
 
 ```bash
 # 1. Create nameservers
-nameheap ns create example com ns1.example.com 192.0.2.1
-nameheap ns create example com ns2.example.com 192.0.2.2
+namecheap ns create example com ns1.example.com 192.0.2.1
+namecheap ns create example com ns2.example.com 192.0.2.2
 
 # 2. Set custom DNS
-nameheap dns set-custom example.com ns1.example.com ns2.example.com
+namecheap dns set-custom example.com ns1.example.com ns2.example.com
 ```
 
 ## Error Handling
@@ -280,7 +350,7 @@ nameheap dns set-custom example.com ns1.example.com ns2.example.com
 The CLI returns non-zero exit codes on errors and prints error messages to stderr:
 
 ```bash
-nameheap domains get-info nonexistent.com
+namecheap domains get-info nonexistent.com
 # Error: Domain not found (2019166)
 # Exit code: 1
 ```
@@ -290,7 +360,7 @@ nameheap domains get-info nonexistent.com
 Get help for any command:
 
 ```bash
-nameheap --help
-nameheap domains --help
-nameheap domains create --help
+namecheap --help
+namecheap domains --help
+namecheap domains create --help
 ```
